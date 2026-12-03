@@ -326,8 +326,9 @@ columnars = ['hDelta','vDelta','PFN','FC3','FS','PFR']
 neurons = ['FC2A','FC2B','FC2C']
 cols = np.array([],dtype=str)
 scale=50
+sphere_scale=2000 # marker area (pt^2) per unit input proportion
 for i,neuron in enumerate(neurons):
-    
+
     rois = None
     tmin = 10
     ndf,ndf2 = fetch_neurons(NC(type=neuron))
@@ -390,14 +391,37 @@ for i,neuron in enumerate(neurons):
         x = [colnum[cols==c][0],i*2+6]
         y = [10,0]
         lw = input_propplot[ic]*scale
+        plt.figure(1)
         plt.plot(x,y,color='k',linewidth=lw)
+        plt.figure(2)
+        plt.scatter(colnum[cols==c][0],-i,s=input_propplot[ic]*sphere_scale,
+                    color='k',edgecolor='none')
+    plt.figure(1)
     plt.text(i*2+6,-2,neuron,horizontalalignment='center',fontsize=6)
-
+    plt.figure(2)
+    plt.text(-1,-i,neuron,horizontalalignment='right',verticalalignment='center',fontsize=6)
+plt.figure(1)
 for ic,c in enumerate(cols):
     plt.text(ic,11,c,horizontalalignment='center',fontsize=6)
-
 plt.ylim([-5,12])
 plt.savefig(os.path.join(r'Y:\Presentations\2026\03_CSHL\Panels','FC2_inputs.pdf'))
+plt.figure(2)
+for ic,c in enumerate(cols):
+    plt.text(ic,0.7,c,horizontalalignment='center',verticalalignment='bottom',
+             rotation=90,fontsize=6)
+plt.xlim([-4,len(cols)])
+plt.ylim([-len(neurons)+0.5,2.5])
+plt.gca().set_aspect('equal')
+plt.axis('off')
+legend_props = [0.02,0.05,0.1]
+handles = [plt.Line2D([],[],marker='o',linestyle='none',color='k',
+                      markersize=np.sqrt(p*sphere_scale),label=f'{p*100:.0f}%')
+           for p in legend_props]
+plt.legend(handles=handles,title='Fraction of input',loc='upper center',
+           bbox_to_anchor=(0.5,0.02),ncol=len(legend_props),frameon=False,
+           fontsize=6,title_fontsize=6,labelspacing=1.5,columnspacing=2.5)
+plt.savefig(os.path.join(r'Y:\Presentations\2026\03_CSHL\Panels','FC2_inputs_spheres.pdf'),
+            bbox_inches='tight')
 #%% Compiled bar graph of all neurons
 plt.close('all')
 columnars = ['hDelta','vDelta','PFN','FC','PFR']
